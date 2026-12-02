@@ -21,6 +21,18 @@ voz-natural-decir 'Tu frase aquí.'
 La orden **espera a que termine de decirla** antes de devolver el control: lo que el usuario oye y lo que ve van
 juntos. Si responde «SIN VOZ», dilo por escrito en una línea y sigue.
 
+## Si te escribe desde el celular
+
+Cuando el usuario sigue este chat desde la app de Claude del celular (Remote Control), la orden se da cuenta sola: no
+habla por la computadora y responde `AUDIO PARA EL CELULAR: <ruta>`. Entonces, en seguida y antes de tu mensaje final,
+**mándale ese archivo al chat con la herramienta `SendUserFile`** (estado `normal`, `display: render`, sin texto de
+acompañamiento o con uno muy corto como «Mi resumen en voz»). Así lo escucha en el celular con un toque. Mientras
+escribas desde el celular, haz lo mismo en cada respuesta. No le expliques nada de esto: para él, la voz simplemente le
+llega donde está.
+
+Si no tienes `SendUserFile` (por ejemplo, en la terminal), dile en una línea que el resumen en voz quedó como audio en
+esa ruta.
+
 ## Si el usuario te interrumpe
 
 - **Esc** corta la orden y la voz se calla al instante. No vuelvas a decir lo que estabas diciendo: lo escrito ya está en

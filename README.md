@@ -60,6 +60,11 @@ claude plugin install voz-natural --marketplace danielsantacolomavalencia-lang/v
 ayudante, ellos no hablan; y si trabajas en un chat que abrió otro, el de atrás tampoco habla. ¿Quieres voz en otro chat?
 Díselo ahí también.
 
+**Desde el celular:** si sigues el chat desde la app de Claude del celular (Remote Control: el chat abierto en tu
+computadora y continuado en el iPhone o Android), la computadora no habla: el resumen en voz te llega al chat como un
+audio que escuchas con un toque. Dicta con el micrófono del celular y escucha la respuesta ahí mismo. Cuando vuelves a
+escribir desde la computadora, ella vuelve a hablar.
+
 ## La mejor voz: Siri (gratis, 3 minutos)
 
 Las voces de fábrica suenan robóticas. Las de **Siri** son las más naturales de la Mac:
@@ -116,6 +121,9 @@ que pidas otra cosa. También sirve `/voz-natural:probar`, que dice una frase de
 - **No suena:** sube el volumen y escribe `/voz-natural:probar`. El registro de lo que dijo está en
   `~/.claude/voz-natural/voz.log`.
 - **Suena robótica:** pon Siri como voz del sistema (arriba).
+- **Escribo desde el celular y suena la computadora:** actualiza el plugin (desde la 1.4.0 la voz te llega al chat del
+  celular). Si aun así suena la computadora, Claude Code dejó de decir desde dónde llega el mensaje: avísale a quien te
+  dio el plugin.
 - **Habla dos veces o habla un chat que no es este:** actualiza el plugin (arriba, «¿Ya lo tienes?»); desde la 1.3.0
   solo habla el chat donde lo encendiste.
 

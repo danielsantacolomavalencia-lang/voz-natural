@@ -17,6 +17,9 @@
 # Cada chat tiene su propio modo voz (1.3.0): encenderlo en un chat no hace hablar a los demás (ni al chat que lo abrió,
 # ni a los que él abra). El chat se reconoce por CLAUDE_CODE_SESSION_ID, que Claude Code les da al gancho y a la terminal.
 #
+# Desde el celular (1.4.0): si el usuario te escribe desde la app de Claude del celular (Remote Control), la frase no
+# suena en la computadora: queda grabada en un audio que Claude le manda al chat para que lo escuche allá.
+#
 # Solo usa lo que ya trae la computadora. No instala nada ni manda nada a internet.
 
 set -u
@@ -48,7 +51,9 @@ case "$(uname -s 2>/dev/null)" in MINGW*|MSYS*|CYGWIN*) WINDOWS=1; EQUIPO="compu
 # ── Windows: las voces de Windows por PowerShell ─────────────────────────────────────────────────────────────────────
 PS_VOCES='[Console]::OutputEncoding=[Text.Encoding]::UTF8; Add-Type -AssemblyName System.Speech; (New-Object System.Speech.Synthesis.SpeechSynthesizer).GetInstalledVoices() | Where-Object { $_.Enabled } | ForEach-Object { $_.VoiceInfo.Culture.Name + "`t" + $_.VoiceInfo.Name }'
 PS_HABLAR='Add-Type -AssemblyName System.Speech; $s = New-Object System.Speech.Synthesis.SpeechSynthesizer; if ($env:VOZ_NOMBRE) { try { $s.SelectVoice($env:VOZ_NOMBRE) } catch {} }; $s.Rate = [int]$env:VOZ_RATE; $s.Speak([IO.File]::ReadAllText($env:VOZ_ARCHIVO, [Text.Encoding]::UTF8))'
+PS_GRABAR='Add-Type -AssemblyName System.Speech; $s = New-Object System.Speech.Synthesis.SpeechSynthesizer; if ($env:VOZ_NOMBRE) { try { $s.SelectVoice($env:VOZ_NOMBRE) } catch {} }; $s.Rate = [int]$env:VOZ_RATE; $s.SetOutputToWaveFile($env:VOZ_SALIDA); $s.Speak([IO.File]::ReadAllText($env:VOZ_ARCHIVO, [Text.Encoding]::UTF8)); $s.Dispose()'
 powershell_() { powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command "$1"; }
+rate_windows() { awk -v v="$VELOCIDAD" 'BEGIN { r=int((v/185-1)*10 + (v>=185 ? 0.5 : -0.5)); if (r<-10) r=-10; if (r>10) r=10; print r }'; }  # 1x = 0; 1.2x = 2 (de -10 a 10)
 
 # Las voces en español, una por línea: «es_MX<TAB>Nombre». Sin las voces «de juguete» de la Mac (Eddy, Flo, Grandma…).
 lista_voces() {
@@ -130,9 +135,57 @@ matar() { # detiene el proceso de la voz (en Windows, también el PowerShell de 
 }
 callar() { if [ -f "$PID" ]; then local p; p="$(cat "$PID")"; rm -f "$PID"; matar "$p"; fi; }  # primero se borra la marca: así la orden sabe que la callaron a propósito
 
+# ── ¿Te escribe desde el celular? (1.4.0) ───────────────────────────────────────────────────────────────────────────
+# Con Remote Control el usuario sigue este chat desde la app de Claude del celular, y la computadora está lejos. Claude
+# Code anota en la conversación guardada desde dónde llegó cada mensaje («clientPlatform»: «ios», «android», «web» o
+# «desktop_app»). Si el último mensaje del usuario llegó desde fuera de la computadora, la voz no suena aquí: se graba en
+# un audio que Claude le manda al chat, y el usuario lo escucha en el celular con un toque.
+# Ese dato no es oficial: si algún día no está, todo sigue como antes (la computadora habla).
+CLAUDE_DIR="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
+plataforma() {
+  if [ -n "${VOZ_PLATAFORMA:-}" ]; then echo "$VOZ_PLATAFORMA"; return 0; fi   # para pruebas
+  [ "$CHAT" = "general" ] && return 0
+  local t
+  t="$(ls -t "$CLAUDE_DIR"/projects/*/"$CHAT".jsonl 2>/dev/null | head -1)"
+  [ -z "$t" ] && return 0
+  grep -a '"turnOrigin":"human"' "$t" 2>/dev/null | tail -1 | sed -n 's/.*"clientPlatform":"\([^"]*\)".*/\1/p'
+}
+desde_celular() { case "$(plataforma)" in ios|android|web|mobile*|iphone*|ipad*) return 0 ;; *) return 1 ;; esac; }
+
+grabar() { # $1 = frase → un audio para el celular (no suena en la computadora); dice dónde quedó
+  local frase="$1" voz dir="$DATA/audios" salida archivo=""
+  voz="$(voz_actual)"
+  mkdir -p "$dir" 2>/dev/null
+  find "$dir" -type f -mtime +7 -exec rm -f {} + 2>/dev/null   # los audios de hace más de una semana sobran
+  salida="$dir/voz-$(date '+%Y%m%d-%H%M%S')-$$"
+  echo "$(date '+%Y-%m-%d %H:%M:%S') · chat ${CHAT:0:8} · ${#frase} letras · $(nombre_voz "$voz") · audio para el celular" >> "$DATA/voz.log" 2>/dev/null
+  if [ "$WINDOWS" = 1 ]; then
+    salida="$salida.wav"
+    archivo="$(mktemp 2>/dev/null || echo "$DATA/frase.txt")"
+    printf '%s' "$frase" > "$archivo"
+    VOZ_NOMBRE="$voz" VOZ_ARCHIVO="$(cygpath -w "$archivo" 2>/dev/null || echo "$archivo")" VOZ_RATE="$(rate_windows)" \
+      VOZ_SALIDA="$(cygpath -w "$salida" 2>/dev/null || echo "$salida")" powershell_ "$PS_GRABAR" >/dev/null 2>&1
+    rm -f "$archivo"
+  else
+    salida="$salida.m4a"
+    if [ -n "$voz" ] && [ "$voz" != "$SISTEMA" ]; then
+      say -v "$voz" -r "$VELOCIDAD" -o "$salida" --file-format=m4af --data-format=aac "$frase" 2>/dev/null
+    else
+      say -r "$VELOCIDAD" -o "$salida" --file-format=m4af --data-format=aac "$frase" 2>/dev/null
+    fi
+  fi
+  if [ ! -s "$salida" ]; then
+    echo "SIN VOZ: no pude grabar el audio para el celular (prueba con /voz-natural:probar)." >&2
+    return 1
+  fi
+  echo "AUDIO PARA EL CELULAR: $salida"
+  echo "El usuario te escribe desde el celular, así que la $EQUIPO no habló. Mándale este archivo al chat con SendUserFile para que lo escuche allá."
+}
+
 hablar() { # $1 = frase; espera a que termine
   local frase="$1" voz archivo=""
   [ -z "$frase" ] && return 0
+  if desde_celular; then callar; grabar "$frase"; return $?; fi
   voz="$(voz_actual)"
   echo "$(date '+%Y-%m-%d %H:%M:%S') · chat ${CHAT:0:8} · ${#frase} letras · $(nombre_voz "$voz")" >> "$DATA/voz.log" 2>/dev/null
   callar
@@ -141,7 +194,7 @@ hablar() { # $1 = frase; espera a que termine
     archivo="$(mktemp 2>/dev/null || echo "$DATA/frase.txt")"
     printf '%s' "$frase" > "$archivo"
     VOZ_NOMBRE="$voz" VOZ_ARCHIVO="$(cygpath -w "$archivo" 2>/dev/null || echo "$archivo")" \
-      VOZ_RATE="$(awk -v v="$VELOCIDAD" 'BEGIN { r=int((v/185-1)*10 + (v>=185 ? 0.5 : -0.5)); if (r<-10) r=-10; if (r>10) r=10; print r }')" \
+      VOZ_RATE="$(rate_windows)" \
       powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command "$PS_HABLAR" &   # directo (no por función): así el número es el de PowerShell y Esc lo detiene
   elif [ -n "$voz" ] && [ "$voz" != "$SISTEMA" ]; then say -v "$voz" -r "$VELOCIDAD" "$frase" &
   else say -r "$VELOCIDAD" "$frase" &
