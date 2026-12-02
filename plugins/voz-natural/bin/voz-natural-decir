@@ -1,7 +1,7 @@
 #!/bin/bash
 # Voz natural: la voz de tu mano derecha, con la voz que ya trae tu computadora.
 #   - Mac: la orden `say` (y Siri, si es la voz del sistema).
-#   - Windows (EN PRUEBA): las voces de Windows por PowerShell (System.Speech), dentro de Git Bash.
+#   - Windows: las voces de Windows por PowerShell (System.Speech), dentro de Git Bash.
 # Vive en `bin/` del plugin: mientras el plugin está encendido, Claude la corre como `voz-natural-decir` (y un solo
 # permiso, `Bash(voz-natural-decir *)`, evita que pida permiso cada vez que habla).
 #

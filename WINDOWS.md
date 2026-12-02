@@ -1,7 +1,7 @@
-# Voz natural en Windows (EN PRUEBA)
+# Voz natural en Windows
 
-> Esta versión todavía no se ha probado en un Windows real. Úsala solo en una sesión de prueba acompañada. La guía
-> principal (Mac, probada) está en el [README](README.md).
+> Funciona en Windows: probada con alumnos de la clase Mano Derecha. La instalación tarda 2 o 3 minutos. La guía de Mac
+> está en el [README](README.md).
 
 En Windows, tu mano derecha habla con las **voces de Windows** (por ejemplo **Sabina**, de México). Suenan más
 robóticas que Siri: las «voces naturales» de Windows (Jorge, Dalia) son solo del Narrador y Microsoft no deja que otros
@@ -17,7 +17,7 @@ vuelve a abrir Claude. Desde la 1.3.0, solo habla el chat donde encendiste el mo
 ## Instalar: copia y pega esto en tu mano derecha (Claude Code en Windows)
 
 ```text
-Instálame el plugin «Voz natural» de la clase Mano Derecha (versión de Windows, en prueba), paso a paso, y cuéntame
+Instálame el plugin «Voz natural» de la clase Mano Derecha (versión de Windows), paso a paso, y cuéntame
 cada paso en una frase:
 
 0. Revisa que este Windows tenga Git: corre `git --version`. Si no existe, dime que lo instale desde
@@ -39,7 +39,7 @@ cada paso en una frase:
 5. Al terminar, dime que abra una conversación nueva y escriba «usa el modo voz».
 ```
 
-## Qué revisar en la prueba
+## Cómo comprobar que quedó
 
 | Revisa | Cómo | Si falla |
 |---|---|---|

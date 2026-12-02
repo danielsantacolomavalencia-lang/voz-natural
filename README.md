@@ -7,7 +7,7 @@ importante y qué necesita de ti. Lo escrito no cambia: queda igual, para cuando
 - Usa la voz que ya trae tu Mac (la mejor: **Siri**). **No instala nada más**, no manda nada a internet y no gasta
   saldo en ningún servicio de voz.
 - Tú le hablas con el **micrófono** de Claude Code; ella te responde en voz.
-- **¿Windows?** Hay una versión en prueba: [WINDOWS.md](WINDOWS.md). Esta guía es la de Mac.
+- **¿Windows?** Su guía está en [WINDOWS.md](WINDOWS.md). Esta es la de Mac.
 
 **¿Ya lo tienes? Actualízalo:** dile a tu mano derecha «actualiza el plugin voz-natural con
 `claude plugin marketplace update mano-derecha` y `claude plugin update voz-natural@mano-derecha`», y luego cierra y
@@ -119,4 +119,4 @@ que pidas otra cosa. También sirve `/voz-natural:probar`, que dice una frase de
 - **Habla dos veces o habla un chat que no es este:** actualiza el plugin (arriba, «¿Ya lo tienes?»); desde la 1.3.0
   solo habla el chat donde lo encendiste.
 
-Hecho para la clase Mano Derecha. Mac probado; Windows en prueba ([WINDOWS.md](WINDOWS.md)).
+Hecho para la clase Mano Derecha. Funciona en Mac y en Windows ([WINDOWS.md](WINDOWS.md)).
